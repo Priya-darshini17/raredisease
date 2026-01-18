@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rare Disease Assistant</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .sidebar-transition { transition: all 0.3s ease-in-out; }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800">
+
+    <!-- Navbar -->
+    <nav class="bg-teal-600 text-white shadow-lg fixed w-full z-10 top-0">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center">
+                    <i class="fa-solid fa-notes-medical text-2xl mr-2"></i>
+                    <span class="font-bold text-xl tracking-tight">RareDiseaseAssistant</span>
+                </div>
+                <div class="flex items-center">
+                    {% if current_user.is_authenticated %}
+                        <span class="mr-4">Hello, {{ current_user.username }} ({{ current_user.role }})</span>
+                        <a href="{{ url_for('auth.logout') }}" class="bg-teal-700 hover:bg-teal-800 px-3 py-1 rounded transition">Logout</a>
+                    {% else %}
+                        <a href="{{ url_for('auth.login') }}" class="mr-4 hover:text-teal-200">Login</a>
+                        <a href="{{ url_for('auth.register') }}" class="bg-white text-teal-600 hover:bg-gray-100 px-3 py-1 rounded transition font-medium">Sign Up</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="flex pt-16 min-h-screen">
+        {% if current_user.is_authenticated %}
+        <!-- Sidebar -->
+        <aside class="w-64 bg-white shadow-md hidden md:block fixed h-full sidebar-transition">
+            <div class="p-4">
+                <ul class="space-y-2">
+                    <li>
+                        <a href="{{ url_for('main.dashboard') }}" class="flex items-center p-2 rounded hover:bg-teal-50 text-gray-700 hover:text-teal-600 transition">
+                            <i class="fa-solid fa-chart-line w-6 text-center"></i> <span class="ml-2">Dashboard</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{{ url_for('main.predict') }}" class="flex items-center p-2 rounded hover:bg-teal-50 text-gray-700 hover:text-teal-600 transition">
+                            <i class="fa-solid fa-stethoscope w-6 text-center"></i> <span class="ml-2">Predict Disease</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{{ url_for('main.upload_report') }}" class="flex items-center p-2 rounded hover:bg-teal-50 text-gray-700 hover:text-teal-600 transition">
+                            <i class="fa-solid fa-file-pdf w-6 text-center"></i> <span class="ml-2">Upload Report</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{{ url_for('main.disease_info') }}" class="flex items-center p-2 rounded hover:bg-teal-50 text-gray-700 hover:text-teal-600 transition">
+                            <i class="fa-solid fa-book-medical w-6 text-center"></i> <span class="ml-2">Disease Info</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{{ url_for('main.profile') }}" class="flex items-center p-2 rounded hover:bg-teal-50 text-gray-700 hover:text-teal-600 transition">
+                            <i class="fa-solid fa-user w-6 text-center"></i> <span class="ml-2">Profile</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </aside>
+        {% endif %}
+
+        <!-- Main Content -->
+        <main class="flex-1 p-6 {% if current_user.is_authenticated %}md:ml-64{% endif %} transition-all relative">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    <div class="mb-4">
+                        {% for category, message in messages %}
+                            <div class="p-4 mb-2 rounded-md shadow-sm border-l-4 
+                                {% if category == 'success' %}bg-green-50 border-green-500 text-green-700{% endif %}
+                                {% if category == 'danger' %}bg-red-50 border-red-500 text-red-700{% endif %}
+                                {% if category == 'warning' %}bg-yellow-50 border-yellow-500 text-yellow-700{% endif %}
+                                {% if category == 'info' %}bg-blue-50 border-blue-500 text-blue-700{% endif %}">
+                                {{ message }}
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            {% endwith %}
+            
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+
+</body>
+</html>

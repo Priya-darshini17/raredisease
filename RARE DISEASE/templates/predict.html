@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="bg-white shadow-lg rounded-lg p-8 max-w-4xl mx-auto">
+    <h2 class="text-2xl font-bold mb-6 text-gray-800 border-b pb-4">Identify Rare Disease Symptoms</h2>
+
+    <form method="POST" action="">
+        <div class="mb-4 bg-yellow-50 p-4 rounded border-l-4 border-yellow-400">
+            <p class="text-sm text-yellow-700">
+                <i class="fa-solid fa-triangle-exclamation mr-2"></i>
+                Select all the symptoms that apply to the patient. Accuracy depends on the precision of symptoms
+                provided.
+            </p>
+        </div>
+
+        <div class="mb-6">
+            <h3 class="text-lg font-semibold text-gray-700 mb-3">Symptoms Checklist</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                {% for symptom in all_symptoms %}
+                <div class="flex items-start">
+                    <div class="flex items-center h-5">
+                        <input id="symptom_{{ loop.index }}" name="symptoms" value="{{ symptom }}" type="checkbox"
+                            class="focus:ring-teal-500 h-4 w-4 text-teal-600 border-gray-300 rounded transition duration-150 ease-in-out cursor-pointer">
+                    </div>
+                    <div class="ml-3 text-sm leading-5">
+                        <label for="symptom_{{ loop.index }}"
+                            class="font-medium text-gray-700 cursor-pointer select-none">
+                            {{ symptom|replace('_', ' ')|capitalize }}
+                        </label>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="flex justify-end mt-8">
+            <button type="submit"
+                class="bg-teal-600 hover:bg-teal-700 text-white font-bold py-3 px-8 rounded shadow-lg transform hover:-translate-y-0.5 transition duration-200">
+                Analyze Symptoms
+            </button>
+        </div>
+    </form>
+</div>
+{% endblock %}

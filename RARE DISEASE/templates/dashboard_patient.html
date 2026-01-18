@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="space-y-6">
+    <div class="bg-white shadow-md rounded-lg p-6 border-l-4 border-teal-500">
+        <h1 class="text-3xl font-bold text-gray-800">Welcome, {{ current_user.username }}</h1>
+        <p class="text-gray-600 mt-2">Track your health and analyze symptoms using our AI-powered tool.</p>
+    </div>
+
+    <!-- Stats or Actions -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="bg-white p-6 rounded-lg shadow hover:shadow-lg transition cursor-pointer"
+            onclick="window.location='{{ url_for('main.predict') }}'">
+            <div class="flex items-center space-x-4">
+                <div class="bg-teal-100 p-3 rounded-full text-teal-600">
+                    <i class="fa-solid fa-stethoscope text-2xl"></i>
+                </div>
+                <div>
+                    <h3 class="text-lg font-semibold text-gray-800">New Prediction</h3>
+                    <p class="text-sm text-gray-500">Check symptoms now</p>
+                </div>
+            </div>
+        </div>
+        <div class="bg-white p-6 rounded-lg shadow hover:shadow-lg transition cursor-pointer"
+            onclick="window.location='{{ url_for('main.upload_report') }}'">
+            <div class="flex items-center space-x-4">
+                <div class="bg-blue-100 p-3 rounded-full text-blue-600">
+                    <i class="fa-solid fa-file-upload text-2xl"></i>
+                </div>
+                <div>
+                    <h3 class="text-lg font-semibold text-gray-800">Upload Report</h3>
+                    <p class="text-sm text-gray-500">Analyze medical data</p>
+                </div>
+            </div>
+        </div>
+        <div class="bg-white p-6 rounded-lg shadow hover:shadow-lg transition">
+            <div class="flex items-center space-x-4">
+                <div class="bg-purple-100 p-3 rounded-full text-purple-600">
+                    <i class="fa-solid fa-clipboard-list text-2xl"></i>
+                </div>
+                <div>
+                    <h3 class="text-lg font-semibold text-gray-800">Total Checks</h3>
+                    <p class="text-sm text-gray-500">{{ predictions|length }} Predictions</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- History Table -->
+    <div class="bg-white shadow rounded-lg overflow-hidden">
+        <div class="px-6 py-4 border-b border-gray-200 bg-gray-50">
+            <h3 class="text-lg font-semibold text-gray-700">Recent Predictions</h3>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="min-w-full leading-normal">
+                <thead>
+                    <tr>
+                        <th
+                            class="px-5 py-3 border-b-2 border-gray-200 bg-gray-100 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
+                            Date
+                        </th>
+                        <th
+                            class="px-5 py-3 border-b-2 border-gray-200 bg-gray-100 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
+                            Predicted Disease
+                        </th>
+                        <th
+                            class="px-5 py-3 border-b-2 border-gray-200 bg-gray-100 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
+                            Confidence
+                        </th>
+                        <th
+                            class="px-5 py-3 border-b-2 border-gray-200 bg-gray-100 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
+                            Severity
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for pred in predictions %}
+                    <tr>
+                        <td class="px-5 py-5 border-b border-gray-200 bg-white text-sm">
+                            <p class="text-gray-900 whitespace-no-wrap">{{ pred.date_posted.strftime('%Y-%m-%d') }}</p>
+                        </td>
+                        <td class="px-5 py-5 border-b border-gray-200 bg-white text-sm">
+                            <p class="text-gray-900 whitespace-no-wrap font-medium">{{ pred.disease }}</p>
+                        </td>
+                        <td class="px-5 py-5 border-b border-gray-200 bg-white text-sm">
+                            <span class="relative inline-block px-3 py-1 font-semibold leading-tight 
+                                {% if pred.confidence > 80 %}text-green-900{% else %}text-orange-900{% endif %}">
+                                <span aria-hidden
+                                    class="absolute inset-0 opacity-50 rounded-full 
+                                    {% if pred.confidence > 80 %}bg-green-200{% else %}bg-orange-200{% endif %}"></span>
+                                <span class="relative">{{ pred.confidence }}%</span>
+                            </span>
+                        </td>
+                        <td class="px-5 py-5 border-b border-gray-200 bg-white text-sm">
+                            <span
+                                class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium 
+                                {% if pred.stage == 'Severe' %}bg-red-100 text-red-800{% elif pred.stage == 'Moderate' %}bg-yellow-100 text-yellow-800{% else %}bg-green-100 text-green-800{% endif %}">
+                                {{ pred.stage }}
+                            </span>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="4" class="px-5 py-5 border-b border-gray-200 bg-white text-sm text-center">
+                            No predictions yet. <a href="{{ url_for('main.predict') }}"
+                                class="text-teal-600 hover:underline">Start now!</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
